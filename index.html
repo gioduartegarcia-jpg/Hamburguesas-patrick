@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Patrick Burguer – El Paraíso de las Hamburguesas en Silao</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        neon:  { DEFAULT:'#FF6B00', dim:'#CC5500', glow:'#FF8C00', hot:'#FF4500' },
+        ink:   { DEFAULT:'#0A0A0A', 1:'#111111', 2:'#161616', 3:'#1E1E1E', 4:'#2A2A2A' },
+        chalk: { DEFAULT:'#F5F0E8', dim:'#C8C0B0' },
+      },
+      fontFamily: {
+        display:['Black Han Sans','sans-serif'],
+        cond:   ['Barlow Condensed','sans-serif'],
+        body:   ['DM Sans','sans-serif'],
+      },
+      keyframes: {
+        scanline: { '0%':{ transform:'translateY(-100%)' }, '100%':{ transform:'translateY(100vh)' } },
+        glitch1:  { '0%,100%':{ clipPath:'inset(0 0 98% 0)' }, '20%':{ clipPath:'inset(33% 0 55% 0)' }, '40%':{ clipPath:'inset(70% 0 10% 0)' }, '60%':{ clipPath:'inset(15% 0 75% 0)' }, '80%':{ clipPath:'inset(55% 0 30% 0)' } },
+        marquee:  { '0%':{ transform:'translateX(0)' }, '100%':{ transform:'translateX(-50%)' } },
+        pulse3:   { '0%,100%':{ boxShadow:'0 0 0 0 rgba(255,107,0,.7),0 0 24px rgba(255,107,0,.3)' }, '70%':{ boxShadow:'0 0 0 12px rgba(255,107,0,0),0 0 40px rgba(255,107,0,.15)' } },
+        flicker:  { '0%,18%,22%,25%,53%,57%,100%':{ opacity:'1' }, '20%,24%,55%':{ opacity:'.4' } },
+        fadeUp:   { '0%':{ opacity:'0', transform:'translateY(32px)' }, '100%':{ opacity:'1', transform:'translateY(0)' } },
+      },
+      animation: {
+        scanline:'scanline 6s linear infinite',
+        marquee: 'marquee 20s linear infinite',
+        pulse3:  'pulse3 2.2s cubic-bezier(.4,0,.6,1) infinite',
+        flicker: 'flicker 3s linear infinite',
+        fadeUp:  'fadeUp .7s ease both',
+      },
+    }
+  }
+}
+</script>
+<style>
+  *,::before,::after{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:#0A0A0A;font-family:'DM Sans',sans-serif;color:#F5F0E8;overflow-x:hidden;}
+
+  /* CRT Scanline */
+  body::before{content:'';position:fixed;top:0;left:0;width:100%;height:4px;background:rgba(255,107,0,.07);animation:scanline 6s linear infinite;pointer-events:none;z-index:9999;}
+
+  /* Noise overlay */
+  body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.025;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size:128px;}
+
+  /* Glow text */
+  .glow{text-shadow:0 0 20px rgba(255,107,0,.8),0 0 40px rgba(255,107,0,.4),0 0 80px rgba(255,107,0,.2);}
+  .glow-sm{text-shadow:0 0 10px rgba(255,107,0,.6),0 0 20px rgba(255,107,0,.3);}
+
+  /* Neon border */
+  .neon-border{border:1px solid rgba(255,107,0,.4);box-shadow:0 0 12px rgba(255,107,0,.15),inset 0 0 12px rgba(255,107,0,.05);}
+
+  /* Nav link underline */
+  .nav-a{position:relative;padding-bottom:4px;}
+  .nav-a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:#FF6B00;transition:width .3s;}
+  .nav-a:hover::after{width:100%;}
+
+  /* Card hover */
+  .menu-card{transition:transform .3s,box-shadow .3s,border-color .3s;}
+  .menu-card:hover{transform:translateY(-6px) scale(1.015);box-shadow:0 20px 60px rgba(255,107,0,.2);border-color:rgba(255,107,0,.5);}
+
+  /* Reveal */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease;}
+  .reveal.on{opacity:1;transform:translateY(0);}
+
+  /* Scrollbar */
+  ::-webkit-scrollbar{width:4px;}
+  ::-webkit-scrollbar-track{background:#0A0A0A;}
+  ::-webkit-scrollbar-thumb{background:#FF6B00;border-radius:2px;}
+
+  /* Diagonal section cut */
+  .cut-top{clip-path:polygon(0 3%,100% 0,100% 100%,0 100%);}
+  .cut-both{clip-path:polygon(0 3%,100% 0,100% 97%,0 100%);}
+
+  /* Price pill */
+  .price{display:inline-flex;align-items:center;background:rgba(255,107,0,.15);border:1px solid rgba(255,107,0,.35);color:#FF6B00;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.9rem;padding:2px 10px;border-radius:100px;letter-spacing:.04em;}
+
+  /* Highlight row */
+  .row-hot{background:rgba(255,107,0,.07);border-left:3px solid #FF6B00;}
+
+  /* Closed badge */
+  .closed-badge{background:rgba(255,40,40,.12);border:1px solid rgba(255,40,40,.3);color:#ff6060;}
+
+  /* WA button */
+  #wa-btn{position:fixed;bottom:24px;right:20px;z-index:1000;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ NAVBAR ══════════════════ -->
+<header id="navbar" class="sticky top-0 z-50 bg-ink-1/90 backdrop-blur-xl border-b border-white/5 transition-all">
+  <div class="max-w-6xl mx-auto px-5 h-[60px] flex items-center justify-between gap-4">
+
+    <!-- Logo -->
+    <a href="#inicio" class="flex items-center gap-2.5 shrink-0 group">
+      <div class="w-9 h-9 rounded-lg bg-neon flex items-center justify-center font-display text-xl text-white leading-none group-hover:shadow-[0_0_16px_rgba(255,107,0,.8)] transition-shadow">P</div>
+      <span class="font-display text-white text-[1.3rem] tracking-widest leading-none">PATRICK<span class="text-neon glow-sm">BURGUER</span></span>
+    </a>
+
+    <!-- Desktop nav -->
+    <nav class="hidden md:flex items-center gap-7 text-[.82rem] font-medium text-chalk/70">
+      <a href="#menu"      class="nav-a hover:text-chalk transition">Menú</a>
+      <a href="#alitas"    class="nav-a hover:text-chalk transition">Alitas</a>
+      <a href="#horarios"  class="nav-a hover:text-chalk transition">Horarios</a>
+      <a href="#ubicacion" class="nav-a hover:text-chalk transition">Ubicación</a>
+    </nav>
+
+    <!-- CTA -->
+    <a href="https://wa.me/524721011033?text=Hola,%20quiero%20hacer%20un%20pedido%20%F0%9F%94%A5"
+       target="_blank"
+       class="animate-pulse3 hidden sm:flex items-center gap-2 bg-neon hover:bg-neon-glow text-white text-[.8rem] font-semibold px-4 py-2 rounded-full transition-colors">
+      <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Pedir por WhatsApp
+    </a>
+
+    <!-- Mobile toggle -->
+    <button id="htoggle" class="md:hidden text-chalk p-1" aria-label="Menú">
+      <svg id="hopen"  class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <svg id="hclose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="hmenu" class="hidden md:hidden bg-ink-2 border-t border-white/5 px-6 pb-5 pt-3 flex flex-col gap-3 text-[.9rem] font-medium text-chalk/80">
+    <a href="#menu"      onclick="closemenu()" class="hover:text-neon transition py-1 border-b border-white/5">🍔 Menú</a>
+    <a href="#alitas"    onclick="closemenu()" class="hover:text-neon transition py-1 border-b border-white/5">🍗 Alitas</a>
+    <a href="#horarios"  onclick="closemenu()" class="hover:text-neon transition py-1 border-b border-white/5">🕓 Horarios</a>
+    <a href="#ubicacion" onclick="closemenu()" class="hover:text-neon transition py-1 border-b border-white/5">📍 Ubicación</a>
+    <a href="https://wa.me/524721011033" target="_blank"
+       class="mt-2 bg-neon text-white text-center py-2.5 rounded-full font-semibold text-[.85rem]">
+      💬 Pedir por WhatsApp
+    </a>
+  </div>
+</header>
+
+<!-- ══════════════════ MARQUEE STRIP ══════════════════ -->
+<div class="overflow-hidden bg-neon py-2 select-none">
+  <div class="animate-marquee whitespace-nowrap inline-flex gap-0">
+    <span class="inline-flex gap-8 pr-8 text-white font-cond font-700 text-sm tracking-widest uppercase">
+      <span>🔥 Hamburguesas Monumentales</span><span>·</span><span>🍗 Boneless Crujientes</span><span>·</span>
+      <span>🌭 Dogos con Costra de Queso</span><span>·</span><span>🍟 Pizza Papas</span><span>·</span>
+      <span>🏍️ Delivery Express</span><span>·</span><span>🚗 Servicio al Auto</span><span>·</span>
+      <span>🔥 Hamburguesas Monumentales</span><span>·</span><span>🍗 Boneless Crujientes</span><span>·</span>
+      <span>🌭 Dogos con Costra de Queso</span><span>·</span><span>🍟 Pizza Papas</span><span>·</span>
+      <span>🏍️ Delivery Express</span><span>·</span><span>🚗 Servicio al Auto</span><span>·</span>
+    </span>
+  </div>
+</div>
+
+<!-- ══════════════════ HERO ══════════════════ -->
+<section id="inicio" class="relative min-h-[92vh] flex items-center justify-center overflow-hidden">
+  <!-- BG image -->
+  <div class="absolute inset-0">
+    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=1800&auto=format&fit=crop&q=85"
+         alt="Hero burger" class="w-full h-full object-cover opacity-25" loading="eager"/>
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/60 to-ink"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-ink via-transparent to-ink opacity-60"></div>
+  </div>
+
+  <!-- Neon grid lines -->
+  <div class="absolute inset-0 opacity-[.04]"
+       style="background-image:linear-gradient(rgba(255,107,0,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,107,0,1) 1px,transparent 1px);background-size:60px 60px;">
+  </div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-5 text-center py-20">
+    <!-- Eyebrow -->
+    <div class="inline-flex items-center gap-2 bg-neon/10 border border-neon/30 text-neon text-xs font-cond font-600 tracking-widest uppercase px-4 py-1.5 rounded-full mb-7 animate-flicker">
+      <span class="w-2 h-2 rounded-full bg-neon inline-block animate-pulse"></span>
+      Silao de la Victoria, Guanajuato · Abierto desde las 4 PM
+    </div>
+
+    <!-- Main heading -->
+    <h1 class="font-display text-5xl sm:text-6xl md:text-8xl leading-none tracking-wider text-white mb-5">
+      EL PARAÍSO DE LAS<br>
+      <span class="text-neon glow">HAMBURGUESAS</span><br>
+      EN SILAO
+    </h1>
+
+    <p class="text-chalk/70 text-base md:text-xl max-w-2xl mx-auto mb-10 font-body font-light leading-relaxed">
+      Hamburguesas <strong class="text-chalk">monumentales</strong>, dogos con <strong class="text-neon">costra de queso</strong> y los boneless más crujientes del estado.
+    </p>
+
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="https://maps.google.com/?q=C.+Paseo+109,+Rinconada+de+las+Flores,+Silao,+Gto"
+         target="_blank"
+         class="inline-flex items-center justify-center gap-2 bg-neon hover:bg-neon-glow text-white font-cond font-700 text-lg px-8 py-3.5 rounded-full transition-colors tracking-wide shadow-[0_0_24px_rgba(255,107,0,.4)]">
+        📍 Ver Ubicación en Maps
+      </a>
+      <a href="#menu"
+         class="inline-flex items-center justify-center gap-2 neon-border text-chalk hover:text-neon font-cond font-700 text-lg px-8 py-3.5 rounded-full transition-colors tracking-wide">
+        🍔 Ver el Menú
+      </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="mt-16 grid grid-cols-3 gap-4 max-w-sm mx-auto text-center">
+      <div>
+        <div class="font-display text-neon text-3xl glow">280g</div>
+        <div class="text-chalk/50 text-xs tracking-wide uppercase">de carne en especialidades</div>
+      </div>
+      <div class="border-x border-white/10">
+        <div class="font-display text-neon text-3xl glow">10</div>
+        <div class="text-chalk/50 text-xs tracking-wide uppercase">salsas de alitas</div>
+      </div>
+      <div>
+        <div class="font-display text-neon text-3xl glow">4PM</div>
+        <div class="text-chalk/50 text-xs tracking-wide uppercase">abrimos diario</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute bottom-6 left-1/2 -translate-x-1/2 text-chalk/30 text-xs flex flex-col items-center gap-1 animate-bounce">
+    <span>Desliza</span>
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+  </div>
+</section>
+
+<!-- ══════════════════ TRUST BADGES ══════════════════ -->
+<section class="py-12 px-5 bg-ink-2">
+  <div class="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-5">
+    <div class="reveal menu-card neon-border bg-ink-3 rounded-2xl p-6 flex items-center gap-4">
+      <div class="text-4xl shrink-0">🔥</div>
+      <div>
+        <div class="font-cond font-700 text-chalk text-lg tracking-wide uppercase">Sabor 100% Parrillero</div>
+        <div class="text-chalk/50 text-xs mt-1">Carne fresca asada al momento, sin congelados.</div>
+      </div>
+    </div>
+    <div class="reveal menu-card neon-border bg-ink-3 rounded-2xl p-6 flex items-center gap-4" style="transition-delay:.1s">
+      <div class="text-4xl shrink-0">🚗</div>
+      <div>
+        <div class="font-cond font-700 text-chalk text-lg tracking-wide uppercase">Servicio al Auto</div>
+        <div class="text-chalk/50 text-xs mt-1">Pide desde tu carro, sin bajarte ni esperar.</div>
+      </div>
+    </div>
+    <div class="reveal menu-card neon-border bg-ink-3 rounded-2xl p-6 flex items-center gap-4" style="transition-delay:.2s">
+      <div class="text-4xl shrink-0">🏍️</div>
+      <div>
+        <div class="font-cond font-700 text-chalk text-lg tracking-wide uppercase">Delivery Express</div>
+        <div class="text-chalk/50 text-xs mt-1">Entrega a domicilio rápida a toda Silao.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ MENÚ ══════════════════ -->
+<section id="menu" class="py-20 px-5 cut-both bg-ink-1">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Section header -->
+    <div class="reveal text-center mb-16">
+      <span class="text-neon text-xs font-cond font-600 tracking-widest uppercase">Lo que más pedimos</span>
+      <h2 class="font-display text-5xl md:text-7xl text-white mt-2 tracking-wider glow-sm">NUESTRO <span class="text-neon">MENÚ</span></h2>
+    </div>
+
+    <!-- ── DOGOS ── -->
+    <div class="mb-16">
+      <div class="reveal flex items-center gap-4 mb-6">
+        <span class="text-3xl">🌭</span>
+        <h3 class="font-cond font-900 text-3xl text-white tracking-widest uppercase">Dogos con Costra de Queso</h3>
+        <div class="flex-1 h-px bg-gradient-to-r from-neon/40 to-transparent"></div>
+      </div>
+
+      <div class="reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Card template -->
+        <div class="menu-card neon-border bg-ink-3 rounded-2xl overflow-hidden">
+          <div class="h-36 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=600&auto=format&fit=crop&q=80"
+                 alt="Dogos" class="w-full h-full object-cover opacity-70"/>
+          </div>
+          <div class="p-5">
+            <table class="w-full text-sm">
+              <tbody class="divide-y divide-white/5">
+                <tr class="row-hot">
+                  <td class="py-2.5 px-2 font-cond font-600 text-chalk tracking-wide">Clásico</td>
+                  <td class="py-2.5 px-2 text-right"><span class="price">$50</span></td>
+                </tr>
+                <tr><td class="py-2.5 px-2 font-cond font-600 text-chalk/80 tracking-wide">Con Queso</td><td class="py-2.5 px-2 text-right"><span class="price">$55</span></td></tr>
+                <tr><td class="py-2.5 px-2 font-cond font-600 text-chalk/80 tracking-wide">Especial</td><td class="py-2.5 px-2 text-right"><span class="price">$65</span></td></tr>
+                <tr class="row-hot">
+                  <td class="py-2.5 px-2 font-cond font-700 text-neon tracking-wide">3 Carnes + Costra 🔥</td>
+                  <td class="py-2.5 px-2 text-right"><span class="price">$80</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Dogos description card -->
+        <div class="sm:col-span-1 lg:col-span-2 menu-card neon-border bg-ink-3 rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <p class="text-chalk/60 text-sm leading-relaxed mb-4">
+              Nuestros dogos son una experiencia completa. Pan suave, salchicha premium y la legendaria <span class="text-neon font-semibold">costra de queso fundido</span> que lo hace único en Silao. Disponibles en versión clásica o con hasta <strong class="text-chalk">3 tipos de carne</strong>.
+            </p>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="bg-white/5 border border-white/10 px-3 py-1 rounded-full text-chalk/60">Pan artesanal</span>
+              <span class="bg-white/5 border border-white/10 px-3 py-1 rounded-full text-chalk/60">Salchicha jumbo</span>
+              <span class="bg-neon/10 border border-neon/30 px-3 py-1 rounded-full text-neon">Costra de queso</span>
+              <span class="bg-white/5 border border-white/10 px-3 py-1 rounded-full text-chalk/60">Toppings premium</span>
+            </div>
+          </div>
+          <div class="mt-5 p-4 bg-neon/10 rounded-xl border border-neon/20">
+            <p class="text-neon font-cond font-700 text-sm uppercase tracking-wide">⭐ El más pedido</p>
+            <p class="text-chalk/70 text-xs mt-1">El "3 Carnes con Costra" — el favorito absoluto de Silao.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ESPECIALIDADES GIGANTES ── -->
+    <div class="mb-16">
+      <div class="reveal flex items-center gap-4 mb-6">
+        <span class="text-3xl">🍔</span>
+        <h3 class="font-cond font-900 text-3xl text-white tracking-widest uppercase">Especialidades Gigantes</h3>
+        <div class="flex-1 h-px bg-gradient-to-r from-neon/40 to-transparent"></div>
+      </div>
+      <div class="reveal mb-3">
+        <span class="inline-flex items-center gap-2 bg-neon/10 border border-neon/30 text-neon text-xs font-cond font-700 tracking-wider uppercase px-3 py-1.5 rounded-full">
+          💪 280g de carne — Tamaño MONUMENTAL
+        </span>
+      </div>
+      <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <!-- Burros -->
+        <div class="menu-card neon-border bg-ink-3 rounded-2xl overflow-hidden">
+          <div class="h-44 overflow-hidden relative">
+            <img src="https://www.infobae.com/resizer/v2/LL7KGOM7VZFPZP4I6NCWUYZPUQ.jpg?auth=f96b70d3af64d8350e90eba7b1b70c08ed192ae09a269219074c1dcc8e0739fe&smart=true&width=992&height=558&quality=85"
+                 alt="Burro" class="w-full h-full object-cover opacity-60"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-ink-3 to-transparent"></div>
+            <div class="absolute bottom-3 left-4 font-cond font-900 text-2xl text-white tracking-wider">BURROS</div>
+          </div>
+          <div class="p-5">
+            <table class="w-full text-sm">
+              <thead><tr><th class="text-left pb-2 text-chalk/40 text-xs uppercase tracking-widest font-medium">Variedad</th><th class="text-right pb-2 text-chalk/40 text-xs uppercase tracking-widest font-medium">Precio</th></tr></thead>
+              <tbody class="divide-y divide-white/5">
+                <tr><td class="py-2.5 font-cond font-600 text-chalk/80 tracking-wide">Arrachera</td><td class="py-2.5 text-right"><span class="price">$130</span></td></tr>
+                <tr class="row-hot"><td class="py-2.5 pl-2 font-cond font-600 text-chalk tracking-wide">Bistec</td><td class="py-2.5 text-right"><span class="price">$120</span></td></tr>
+                <tr><td class="py-2.5 font-cond font-600 text-chalk/80 tracking-wide">Chorizo</td><td class="py-2.5 text-right"><span class="price">$110</span></td></tr>
+                <tr><td class="py-2.5 font-cond font-600 text-chalk/80 tracking-wide">Chistorra</td><td class="py-2.5 text-right"><span class="price">$115</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Quekas -->
+        <div class="menu-card neon-border bg-ink-3 rounded-2xl overflow-hidden">
+          <div class="h-44 overflow-hidden relative">
+            <img src="https://assets.tmecosys.com/image/upload/t_web_rdp_recipe_584x480/img/recipe/ras/Assets/218ab89b376ede5df04d94be8ff6fba8/Derivates/2f294361010f967d642a65eee061cd2c51f7fcbf.jpg"
+                 alt="Queka" class="w-full h-full object-cover opacity-60"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-ink-3 to-transparent"></div>
+            <div class="absolute bottom-3 left-4 font-cond font-900 text-2xl text-white tracking-wider">QUEKAS</div>
+          </div>
+          <div class="p-5">
+            <table class="w-full text-sm">
+              <thead><tr><th class="text-left pb-2 text-chalk/40 text-xs uppercase tracking-widest font-medium">Variedad</th><th class="text-right pb-2 text-chalk/40 text-xs uppercase tracking-widest font-medium">Precio</th></tr></thead>
+              <tbody class="divide-y divide-white/5">
+                <tr class="row-hot"><td class="py-2.5 pl-2 font-cond font-600 text-chalk tracking-wide">Arrachera 🔥</td><td class="py-2.5 text-right"><span class="price">$150</span></td></tr>
+                <tr><td class="py-2.5 font-cond font-600 text-chalk/80 tracking-wide">Bistec</td><td class="py-2.5 text-right"><span class="price">$135</span></td></tr>
+                <tr><td class="py-2.5 font-cond font-600 text-chalk/80 tracking-wide">Chorizo</td><td class="py-2.5 text-right"><span class="price">$120</span></td></tr>
+                <tr><td class="py-2.5 font-cond font-600 text-chalk/80 tracking-wide">Chistorra</td><td class="py-2.5 text-right"><span class="price">$125</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PIZZA PAPAS ── -->
+    <div class="mb-16">
+      <div class="reveal flex items-center gap-4 mb-6">
+        <span class="text-3xl">🍟</span>
+        <h3 class="font-cond font-900 text-3xl text-white tracking-widest uppercase">Pizza Papas</h3>
+        <div class="flex-1 h-px bg-gradient-to-r from-neon/40 to-transparent"></div>
+      </div>
+      <p class="reveal text-chalk/50 text-sm mb-6 max-w-xl">Base de <strong class="text-chalk">papas a la francesa crujientes</strong>, cubierta con ingredientes de pizza y queso gratinado. El snack más adictivo del menú.</p>
+
+      <div class="reveal grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="menu-card neon-border bg-ink-3 rounded-2xl overflow-hidden">
+          <div class="h-40 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1576107232684-1279f390859f?w=600&auto=format&fit=crop&q=80"
+                 alt="Pizza Papas" class="w-full h-full object-cover opacity-70"/>
+          </div>
+          <div class="p-4">
+            <div class="font-cond font-700 text-chalk text-lg tracking-wide uppercase mb-1">Pepperoni</div>
+            <div class="text-chalk/50 text-xs mb-3">Pepperoni + mozzarella + jalapeño</div>
+            <span class="price text-base">$80</span>
+          </div>
+        </div>
+
+        <div class="menu-card neon-border bg-ink-3 rounded-2xl overflow-hidden">
+          <div class="h-40 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1576107232684-1279f390859f?w=600&auto=format&fit=crop&q=80"
+                 alt="Pizza Papas Hawaiana" class="w-full h-full object-cover opacity-70" style="object-position:center 30%"/>
+          </div>
+          <div class="p-4">
+            <div class="font-cond font-700 text-chalk text-lg tracking-wide uppercase mb-1">Hawaiana</div>
+            <div class="text-chalk/50 text-xs mb-3">Piña + jamón + queso fundido</div>
+            <span class="price text-base">$80</span>
+          </div>
+        </div>
+
+        <div class="menu-card neon-border bg-ink-3 rounded-2xl overflow-hidden row-hot border-l-4 border-neon">
+          <div class="h-40 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1576107232684-1279f390859f?w=600&auto=format&fit=crop&q=80"
+                 alt="Pizza Papas Carnes" class="w-full h-full object-cover opacity-70" style="object-position:center 60%"/>
+          </div>
+          <div class="p-4">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="font-cond font-700 text-neon text-lg tracking-wide uppercase">Carnes Frías 🔥</div>
+            </div>
+            <div class="text-chalk/50 text-xs mb-3">Mix de carnes + queso doble + jalapeño</div>
+            <span class="price text-base">$95</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════ ALITAS & BONELESS ══════════════════ -->
+<section id="alitas" class="py-20 px-5 bg-ink-2">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="reveal text-center mb-14">
+      <span class="text-neon text-xs font-cond font-600 tracking-widest uppercase">Crujientes por fuera, jugosas por dentro</span>
+      <h2 class="font-display text-5xl md:text-7xl text-white mt-2 tracking-wider">ALITAS <span class="text-neon glow">&amp; BONELESS</span></h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+
+      <!-- Image + intro -->
+      <div class="reveal">
+        <div class="rounded-2xl overflow-hidden neon-border mb-6 h-64 md:h-80">
+          <img src="https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=800&auto=format&fit=crop&q=80"
+               alt="Alitas" class="w-full h-full object-cover opacity-75"/>
+        </div>
+        <p class="text-chalk/60 text-sm leading-relaxed">
+          Escoge tu salsa favorita y acompáñalas con la guarnición que más te guste. 
+          Disponibles en <strong class="text-chalk">alitas tradicionales</strong> o <strong class="text-neon">boneless</strong> 
+          (sin hueso, más crujientes). El nivel de picante es tuyo.
+        </p>
+        <div class="mt-5 grid grid-cols-2 gap-3 text-sm">
+          <div class="bg-ink-3 neon-border rounded-xl p-3 text-center">
+            <div class="font-cond font-700 text-neon text-xl">6 pzas</div>
+            <div class="text-chalk/50 text-xs mt-0.5">Orden chica</div>
+          </div>
+          <div class="bg-ink-3 neon-border rounded-xl p-3 text-center">
+            <div class="font-cond font-700 text-neon text-xl">12 pzas</div>
+            <div class="text-chalk/50 text-xs mt-0.5">Orden grande</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Salsas grid -->
+      <div class="reveal" style="transition-delay:.15s">
+        <h4 class="font-cond font-700 text-xl text-chalk/60 tracking-widest uppercase mb-5">Elige tu salsa</h4>
+        <div class="grid grid-cols-2 gap-3">
+
+          <div class="menu-card neon-border bg-ink-3 rounded-xl p-4 flex items-center gap-3">
+            <span class="text-2xl">🥭</span>
+            <div>
+              <div class="font-cond font-700 text-chalk tracking-wide">Mango Habanero</div>
+              <div class="text-xs text-red-400/80">🌶️🌶️🌶️ Muy picante</div>
+            </div>
+          </div>
+
+          <div class="menu-card neon-border bg-ink-3 rounded-xl p-4 flex items-center gap-3">
+            <span class="text-2xl">🍯</span>
+            <div>
+              <div class="font-cond font-700 text-chalk tracking-wide">BBQ Miel</div>
+              <div class="text-xs text-chalk/40">Sin picante</div>
+            </div>
+          </div>
+
+          <div class="menu-card neon-border bg-ink-3 rounded-xl p-4 flex items-center gap-3 row-hot">
+            <span class="text-2xl">🔥</span>
+            <div>
+              <div class="font-cond font-700 text-neon tracking-wide">Buffalo</div>
+              <div class="text-xs text-red-400/80">🌶️🌶️ Picante</div>
+            </div>
+          </div>
+
+          <div class="menu-card neon-border bg-ink-3 rounded-xl p-4 flex items-center gap-3">
+            <span class="text-2xl">🍋</span>
+            <div>
+              <div class="font-cond font-700 text-chalk tracking-wide">Limón Pimienta</div>
+              <div class="text-xs text-chalk/40">Suave · Cítrico</div>
+            </div>
+          </div>
+
+          <div class="menu-card neon-border bg-ink-3 rounded-xl p-4 flex items-center gap-3">
+            <span class="text-2xl">🧄</span>
+            <div>
+              <div class="font-cond font-700 text-chalk tracking-wide">Ajo Parmesano</div>
+              <div class="text-xs text-chalk/40">Sin picante · Cremoso</div>
+            </div>
+          </div>
+
+          <div class="menu-card neon-border bg-ink-3 rounded-xl p-4 flex items-center gap-3">
+            <span class="text-2xl">🌿</span>
+            <div>
+              <div class="font-cond font-700 text-chalk tracking-wide">Ranch Herbs</div>
+              <div class="text-xs text-chalk/40">Suave · Herbal</div>
+            </div>
+          </div>
+
+          <div class="menu-card neon-border bg-ink-3 rounded-xl p-4 flex items-center gap-3">
+            <span class="text-2xl">🫚</span>
+            <div>
+              <div class="font-cond font-700 text-chalk tracking-wide">Teriyaki</div>
+              <div class="text-xs text-chalk/40">Dulce · Oriental</div>
+            </div>
+          </div>
+
+          <div class="menu-card neon-border bg-ink-3 rounded-xl p-4 flex items-center gap-3">
+            <span class="text-2xl">🧅</span>
+            <div>
+              <div class="font-cond font-700 text-chalk tracking-wide">Chipotle</div>
+              <div class="text-xs text-red-400/80">🌶️ Medio</div>
+            </div>
+          </div>
+
+          <div class="menu-card neon-border bg-ink-3 rounded-xl p-4 flex items-center gap-3">
+            <span class="text-2xl">🍓</span>
+            <div>
+              <div class="font-cond font-700 text-chalk tracking-wide">Fresa Jalapeño</div>
+              <div class="text-xs text-red-400/80">🌶️ Medio</div>
+            </div>
+          </div>
+
+          <div class="menu-card neon-border bg-neon/10 border-neon/40 rounded-xl p-4 flex items-center gap-3">
+            <span class="text-2xl">💥</span>
+            <div>
+              <div class="font-cond font-700 text-neon tracking-wide">La Retadora</div>
+              <div class="text-xs text-red-400">🌶️🌶️🌶️🌶️ Extremo</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ HORARIOS ══════════════════ -->
+<section id="horarios" class="py-20 px-5 bg-ink-1 cut-both">
+  <div class="max-w-2xl mx-auto">
+    <div class="reveal text-center mb-12">
+      <span class="text-neon text-xs font-cond font-600 tracking-widest uppercase">¿Cuándo nos visitas?</span>
+      <h2 class="font-display text-5xl md:text-6xl text-white mt-2 tracking-wider">HORARIOS</h2>
+    </div>
+
+    <div class="reveal neon-border bg-ink-3 rounded-3xl overflow-hidden divide-y divide-white/5">
+
+      <!-- Mon-Wed -->
+      <div class="flex items-center justify-between px-6 py-4 hover:bg-white/[.02] transition">
+        <div class="flex items-center gap-3">
+          <span class="w-2 h-2 rounded-full bg-green-400 shrink-0"></span>
+          <span class="font-cond font-600 text-chalk text-lg tracking-wide">Lunes – Miércoles</span>
+        </div>
+        <span class="text-chalk/70 font-cond font-600 tracking-wider">4:00 PM – 11:00 PM</span>
+      </div>
+
+      <!-- Thursday CLOSED -->
+      <div class="flex items-center justify-between px-6 py-4 bg-red-950/20">
+        <div class="flex items-center gap-3">
+          <span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>
+          <span class="font-cond font-600 text-chalk/60 text-lg tracking-wide">Jueves</span>
+        </div>
+        <span class="closed-badge font-cond font-700 text-sm px-3 py-1 rounded-full uppercase tracking-widest">❌ Cerrado por descanso</span>
+      </div>
+
+      <!-- Fri-Sun -->
+      <div class="flex items-center justify-between px-6 py-4 hover:bg-white/[.02] transition bg-neon/5">
+        <div class="flex items-center gap-3">
+          <span class="w-2 h-2 rounded-full bg-neon animate-pulse shrink-0"></span>
+          <div>
+            <span class="font-cond font-700 text-chalk text-lg tracking-wide">Viernes – Domingo</span>
+            <span class="ml-2 text-neon text-xs font-cond font-600 uppercase tracking-wider">🔥 Más concurrido</span>
+          </div>
+        </div>
+        <span class="text-neon font-cond font-700 tracking-wider">4:00 PM – 11:00 PM</span>
+      </div>
+
+    </div>
+
+    <!-- Dynamic hour indicator -->
+    <div id="open-status" class="reveal mt-5 text-center"></div>
+  </div>
+</section>
+
+<!-- ══════════════════ FOTO GALERÍA ══════════════════ -->
+<div class="grid grid-cols-2 md:grid-cols-4 h-48 md:h-56 overflow-hidden bg-ink">
+  <div class="overflow-hidden group"><img src="https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=500&auto=format&fit=crop&q=80" alt="" class="w-full h-full object-cover opacity-60 group-hover:opacity-90 group-hover:scale-110 transition-all duration-500"/></div>
+  <div class="overflow-hidden group"><img src="https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=500&auto=format&fit=crop&q=80" alt="" class="w-full h-full object-cover opacity-60 group-hover:opacity-90 group-hover:scale-110 transition-all duration-500"/></div>
+  <div class="overflow-hidden group"><img src="https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?w=500&auto=format&fit=crop&q=80" alt="" class="w-full h-full object-cover opacity-60 group-hover:opacity-90 group-hover:scale-110 transition-all duration-500"/></div>
+  <div class="overflow-hidden group"><img src="https://images.unsplash.com/photo-1576107232684-1279f390859f?w=500&auto=format&fit=crop&q=80" alt="" class="w-full h-full object-cover opacity-60 group-hover:opacity-90 group-hover:scale-110 transition-all duration-500"/></div>
+</div>
+
+<!-- ══════════════════ UBICACIÓN & CONTACTO ══════════════════ -->
+<section id="ubicacion" class="py-20 px-5 bg-ink-2">
+  <div class="max-w-5xl mx-auto">
+
+    <div class="reveal text-center mb-12">
+      <span class="text-neon text-xs font-cond font-600 tracking-widest uppercase">Ven a visitarnos</span>
+      <h2 class="font-display text-5xl md:text-6xl text-white mt-2 tracking-wider">UBICACIÓN <span class="text-neon glow-sm">&amp; CONTACTO</span></h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+
+      <!-- Info -->
+      <div class="space-y-4">
+        <div class="reveal neon-border bg-ink-3 rounded-2xl p-5 flex gap-4">
+          <div class="w-11 h-11 rounded-xl bg-neon/15 flex items-center justify-center text-xl shrink-0">📍</div>
+          <div>
+            <div class="font-cond font-700 text-chalk tracking-wide uppercase mb-1">Dirección</div>
+            <p class="text-chalk/60 text-sm leading-relaxed">C. Paseo 109, Rinconada de las Flores,<br>36122 Silao de la Victoria, Gto.</p>
+            <a href="https://maps.google.com/?q=C.+Paseo+109,+Rinconada+de+las+Flores,+Silao,+Gto"
+               target="_blank"
+               class="inline-flex items-center gap-1 text-neon text-xs font-semibold mt-2 hover:underline">
+              Abrir en Google Maps →
+            </a>
+          </div>
+        </div>
+
+        <div class="reveal neon-border bg-ink-3 rounded-2xl p-5 flex gap-4" style="transition-delay:.1s">
+          <div class="w-11 h-11 rounded-xl bg-neon/15 flex items-center justify-center text-xl shrink-0">📞</div>
+          <div>
+            <div class="font-cond font-700 text-chalk tracking-wide uppercase mb-1">Teléfono</div>
+            <a href="tel:4721011033" class="text-chalk/70 hover:text-neon transition text-sm">472 101 1033</a>
+          </div>
+        </div>
+
+        <div class="reveal grid grid-cols-2 gap-4" style="transition-delay:.2s">
+          <a href="https://wa.me/524721011033?text=Hola,%20quiero%20hacer%20un%20pedido%20%F0%9F%94%A5"
+             target="_blank"
+             class="menu-card neon-border bg-green-950/30 border-green-500/30 rounded-2xl p-5 flex flex-col items-center gap-2 text-center hover:border-green-400/60 transition">
+            <svg class="w-7 h-7 text-green-400" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            <div class="font-cond font-700 text-green-400 text-sm tracking-wide uppercase">WhatsApp</div>
+            <div class="text-chalk/40 text-xs">Hacer pedido</div>
+          </a>
+
+          <a href="https://www.facebook.com/patrickburguer"
+             target="_blank"
+             class="menu-card neon-border bg-blue-950/30 border-blue-500/30 rounded-2xl p-5 flex flex-col items-center gap-2 text-center hover:border-blue-400/60 transition">
+            <svg class="w-7 h-7 text-blue-400" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            <div class="font-cond font-700 text-blue-400 text-sm tracking-wide uppercase">Facebook</div>
+            <div class="text-chalk/40 text-xs">Patrick Burguer</div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Map -->
+      <div class="reveal rounded-2xl overflow-hidden neon-border h-[360px] bg-ink-3" style="transition-delay:.15s">
+        <iframe
+          title="Mapa Patrick Burguer"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3726.9553!2d-101.426!3d20.9358!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjDCsDU2JzA4LjkiTiAxMDHCsDI1JzMzLjYiVw!5e0!3m2!1ses!2smx!4v1234"
+          width="100%" height="100%" style="border:0;filter:invert(90%) hue-rotate(180deg) saturate(.8);"
+          allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer class="bg-ink border-t border-white/5 py-10 px-5">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-neon flex items-center justify-center font-display text-xl text-white">P</div>
+        <div>
+          <div class="font-display text-xl text-white tracking-widest">PATRICK<span class="text-neon">BURGUER</span></div>
+          <div class="text-chalk/30 text-xs">Silao de la Victoria, Gto.</div>
+        </div>
+      </div>
+
+      <div class="text-chalk/30 text-xs text-center leading-relaxed">
+        © 2025 Hamburguesas Patrick Burguer · Todos los derechos reservados<br>
+        <span class="text-neon/50">Hecho con 🔥 en Silao, Guanajuato</span>
+      </div>
+
+      <div class="flex gap-3">
+        <a href="https://wa.me/524721011033" target="_blank"
+           class="w-9 h-9 rounded-lg bg-ink-3 neon-border flex items-center justify-center text-chalk/50 hover:text-green-400 hover:border-green-500/40 transition">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        </a>
+        <a href="https://www.facebook.com/patrickburguer" target="_blank"
+           class="w-9 h-9 rounded-lg bg-ink-3 neon-border flex items-center justify-center text-chalk/50 hover:text-blue-400 hover:border-blue-500/40 transition">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════ FLOATING WA BUTTON ══════════════════ -->
+<div id="wa-btn">
+  <a href="https://wa.me/524721011033?text=Hola,%20quiero%20hacer%20un%20pedido%20%F0%9F%94%A5"
+     target="_blank"
+     class="animate-pulse3 flex items-center gap-2.5 bg-green-500 hover:bg-green-400 text-white font-cond font-700 text-sm tracking-wide px-4 py-3 rounded-full shadow-[0_0_20px_rgba(34,197,94,.5)] transition-colors">
+    <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    <span class="hidden xs:inline">Hacer Pedido</span>
+  </a>
+</div>
+
+<!-- ══════════════════ JS ══════════════════ -->
+<script>
+// Mobile nav toggle
+const htoggle = document.getElementById('htoggle');
+const hmenu   = document.getElementById('hmenu');
+const hopen   = document.getElementById('hopen');
+const hclose  = document.getElementById('hclose');
+
+htoggle.addEventListener('click', () => {
+  const hidden = hmenu.classList.toggle('hidden');
+  hopen.classList.toggle('hidden', !hidden);
+  hclose.classList.toggle('hidden', hidden);
+});
+
+function closemenu() {
+  hmenu.classList.add('hidden');
+  hopen.classList.remove('hidden');
+  hclose.classList.add('hidden');
+}
+
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); obs.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Dynamic open/closed status (Mexico City timezone)
+(function() {
+  const el = document.getElementById('open-status');
+  if (!el) return;
+  try {
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Mexico_City' }));
+    const day  = now.getDay(); // 0=Sun,1=Mon,...,4=Thu
+    const hour = now.getHours();
+    const min  = now.getMinutes();
+    const time = hour + min / 60;
+    const isOpen = day !== 4 && time >= 16 && time < 23;
+    const isThur = day === 4;
+
+    if (isThur) {
+      el.innerHTML = `<span class="inline-flex items-center gap-2 bg-red-950/40 border border-red-500/30 text-red-400 font-cond font-700 text-sm px-4 py-2 rounded-full uppercase tracking-widest">🔴 Hoy es jueves — estamos de descanso</span>`;
+    } else if (isOpen) {
+      el.innerHTML = `<span class="inline-flex items-center gap-2 bg-green-950/40 border border-green-500/30 text-green-400 font-cond font-700 text-sm px-4 py-2 rounded-full uppercase tracking-widest"><span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span> ¡Estamos abiertos ahora!</span>`;
+    } else {
+      el.innerHTML = `<span class="inline-flex items-center gap-2 bg-neon/10 border border-neon/30 text-neon font-cond font-700 text-sm px-4 py-2 rounded-full uppercase tracking-widest">⏰ Abrimos hoy a las 4:00 PM</span>`;
+    }
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>
